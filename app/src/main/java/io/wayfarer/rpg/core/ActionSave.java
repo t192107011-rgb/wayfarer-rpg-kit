@@ -157,7 +157,7 @@ public final class ActionSave {
     private static String required(Properties p,String key){String s=p.getProperty(key);if(s==null)throw new IllegalArgumentException("缺少 "+key);return s;}
     private static int n(Properties p,String key,int lo,int hi){int v=Integer.parseInt(required(p,key));if(v<lo||v>hi)throw new IllegalArgumentException(key+" 超出范围");return v;}
     private static float f(Properties p,String key,float lo,float hi){return range(Float.parseFloat(required(p,key)),lo,hi);}
-    private static float range(float v,float lo,float hi){if(!Float.isFinite(v)||v<lo-.0001f||v>hi+.0001f)throw new IllegalArgumentException("非法数值");return Math.max(lo,Math.min(v,hi));}
+    private static float range(float v,float lo,float hi){if(!Float.isFinite(v)||v<lo-.0001f||v>hi+.0001f)throw new IllegalArgumentException("非法数值: "+v+"，允许范围 "+lo+".."+hi);return Math.max(lo,Math.min(v,hi));}
     private static int integer(float v,int lo,int hi){range(v,lo,hi);if(v!=(int)v)throw new IllegalArgumentException("应为整数");return (int)v;}
     private static float[] array(Properties p,String key,int count){String[] parts=required(p,key).split(",",-1);if(parts.length!=count)throw new IllegalArgumentException("记录长度错误");float[] out=new float[count];for(int i=0;i<count;i++){out[i]=Float.parseFloat(parts[i]);if(!Float.isFinite(out[i]))throw new IllegalArgumentException("无效数值");}return out;}
     private static boolean bool(Properties p,String key){String s=required(p,key);if(!s.equals("true")&&!s.equals("false"))throw new IllegalArgumentException("布尔值错误");return Boolean.parseBoolean(s);}
