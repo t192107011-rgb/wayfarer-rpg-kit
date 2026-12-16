@@ -161,7 +161,8 @@ public final class ActionGame {
     public float dodgePeriod(){return Math.max(.45f,1.15f-rank(4)*.07f-coreRank(3)*.08f-training[buildId()][2]*.045f-(custom>=0&&profile().trait==1?.12f:0)-(hasRelic(2)?.15f:0)-(hasRelic(11)?.12f:0)-(hasRelic(2)&&hasRelic(11)?.08f:0)-(isSpec(HUNTER,2)?.12f:0));}
     public float potionRatio(){return custom>=0&&profile().trait==0?.55f:.45f;}
     private float originHp(){return custom<0?0:profile().origin==0?18:profile().origin==1?-10:-8;}
-    public int room=0,loot=0,kills=0,potions=2,damageBonus=0,healthBonus=0,speedBonus=0,careerCooldownRank=0,combo=0;
+    public int room=0,loot=0,kills=0,potions=2,damageBonus=0,healthBonus=0,speedBonus=0,damageMastery=0,healthMastery=0,speedMastery=0,careerCooldownRank=0,combo=0;
+    public static final int GROWTH_MASTERY_CAP=10;
     public int bombs=0,snares=0,tonics=0;public float battleTonicTime=0;public boolean shopOpen=false;
     public final int[] tacticRanks=new int[8],tacticOffers={0,1,2};
     public int tacticSelected=-1;
@@ -233,10 +234,10 @@ public final class ActionGame {
     }
     public int heroLevel(){return 1+Math.min(19,heroXp()/80);}
     private float baseMaxHp(){return (hero==0?110:hero==1?85:90)+vitality*10+(heroLevel()-1)*3+rank(8)*(soulKind()==1?10:8)+originHp()-(custom>=0&&profile().trait==2?8:0)+(hasRelic(1)?12:0)+(hasRelic(9)?18:0)+(hasRelic(1)&&hasRelic(9)?6:0)+characterTrait(1)*4;}
-    public float maxHp(){return Math.min(99999,baseMaxHp()+healthBonus+training[buildId()][1]*4+coreRank(9)*12);}
+    public float maxHp(){return Math.min(99999,baseMaxHp()+healthBonus+healthMastery*8+training[buildId()][1]*4+coreRank(9)*12);}
     public float baseDamage(){return (hero==0?22:hero==1?18:15)+power*2+damageBonus+(heroLevel()-1)+rank(0)*2+(custom>=0&&profile().origin==2?2:0)+characterTrait(2);}
-    public float damage(){return baseDamage()*(1+coreRank(0)*.04f+specialtyRank(4)*.05f)*(hasRelic(10)?1.05f:1)*(hasRelic(3)&&hasRelic(10)?1.04f:1)*(1+.025f*Math.min(10,training[buildId()][0])+.005f*(float)Math.sqrt(Math.max(0,training[buildId()][0]-10)))*(rank(3)>0&&hp<maxHp()*.4f?1.55f:1)*(soulBuff>0?1.25f:1)*(battleTonicTime>0?1.30f:1)*(soulKind()==2?(ruptureTime>0?1.4f:corruption>=75?1.25f:corruption>=50?1.15f:1):1);}
-    public float speed(){return (hero==2?240:hero==1?215:205)*(1+speedBonus*.04f+rank(4)*.03f)*(custom<0?1:profile().origin==0?.95f:profile().origin==1?1.07f:1)*(hasRelic(11)?1.03f:1)*(background()==2?1.03f:1)*(background()==3&&hp<maxHp()*.35f?1.12f:1)*(isSpec(HUNTER,2)?1.08f:1)*(job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0?1.45f:1);}
+    public float damage(){return baseDamage()*(1+.015f*damageMastery)*(1+coreRank(0)*.04f+specialtyRank(4)*.05f)*(hasRelic(10)?1.05f:1)*(hasRelic(3)&&hasRelic(10)?1.04f:1)*(1+.025f*Math.min(10,training[buildId()][0])+.005f*(float)Math.sqrt(Math.max(0,training[buildId()][0]-10)))*(rank(3)>0&&hp<maxHp()*.4f?1.55f:1)*(soulBuff>0?1.25f:1)*(battleTonicTime>0?1.30f:1)*(soulKind()==2?(ruptureTime>0?1.4f:corruption>=75?1.25f:corruption>=50?1.15f:1):1);}
+    public float speed(){return (hero==2?240:hero==1?215:205)*(1+speedBonus*.04f+.015f*speedMastery+rank(4)*.03f)*(custom<0?1:profile().origin==0?.95f:profile().origin==1?1.07f:1)*(hasRelic(11)?1.03f:1)*(background()==2?1.03f:1)*(background()==3&&hp<maxHp()*.35f?1.12f:1)*(isSpec(HUNTER,2)?1.08f:1)*(job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0?1.45f:1);}
     public float attackPeriod(){return (hero==0?.48f:hero==1?.4f:.12f)*(hero==0?1.1f:1)*(custom>=0&&profile().trait==0?1.06f:1)*(soulBuff>0?.8f:1)*(job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0?.62f:1)*(job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0?.90f:1)*(job()==REPORTER&&careerSkillMode==4&&careerSkillTime>0?.90f:1)*Math.max(.35f,training[buildId()][0]<=10?1f-.012f*training[buildId()][0]:.88f/(1f+.001f*(training[buildId()][0]-10)))*(job()==TIMEKEEPER?1.5f:1f)*(1-.03f*coreRank(1))*(1-.04f*tacticRanks[6])*(battleTonicTime>0?.8f:1);}
     public int upgradeCost(int rank){return (int)Math.min(999999L,30L+Math.max(0,rank)*25L);}
     public int trainingCost(int rank){return (int)Math.min(999999L,45L+Math.max(0,rank)*35L);}
@@ -254,7 +255,7 @@ public final class ActionGame {
     public void startEndless(long seed){beginRun(seed,true);}
     private void beginRun(long seed,boolean infinite){
         if(mode!=Mode.CAMP)return;clearThreat();endless=infinite;endlessDepth=infinite?1:0;clearSoulRuntime();clearRelicRun();careerSkillTime=0;careerSkillDeathCd=0;careerSkillMode=0;careerCooldownRank=0;clearTactics();soulEnergy=soulKind()==0?0:Math.min(100,40+(hasRelic(5)?(soulKind()==1?30:15):0)+training[buildId()][3]*3+(hasRelic(12)?12:0)+(hasRelic(5)&&hasRelic(12)?10:0)+specialtyRank(0)*8);rngState=seed==0?1:seed;runs=Math.min(999999,runs+1);
-        loot=coreRank(14)*20+fieldPermits[buildId()][2]*30;kills=0;nextId=1;room=1;potions=2+fieldPermits[buildId()][1];bombs=0;snares=0;tonics=0;battleTonicTime=0;shopOpen=false;damageBonus=0;healthBonus=0;speedBonus=0;combo=0;time=0;won=false;hp=maxHp();shield=0;addTalentShield(20*fieldPermits[buildId()][0]);soulWard=0;careerWard=entryCareerWard();if(fieldPermits[buildId()][3]>0&&soulKind()!=0)soulEnergy=Math.min(100,soulEnergy+20);if(fieldPermits[buildId()][4]>0)damageBonus=4;
+        loot=coreRank(14)*20+fieldPermits[buildId()][2]*30;kills=0;nextId=1;room=1;potions=2+fieldPermits[buildId()][1];bombs=0;snares=0;tonics=0;battleTonicTime=0;shopOpen=false;damageBonus=0;healthBonus=0;speedBonus=0;damageMastery=0;healthMastery=0;speedMastery=0;combo=0;time=0;won=false;hp=maxHp();shield=0;addTalentShield(20*fieldPermits[buildId()][0]);soulWard=0;careerWard=entryCareerWard();if(fieldPermits[buildId()][3]>0&&soulKind()!=0)soulEnergy=Math.min(100,soulEnergy+20);if(fieldPermits[buildId()][4]>0)damageBonus=4;
         generateRoom();
     }
     public void generateRoom(){
@@ -277,11 +278,30 @@ public final class ActionGame {
         }
         notice=ROOM_NAMES[room-1]+" · 清除敌人开启出口";signal("enter",x,y,room);
     }
+    public boolean hasGrowthUpgrade(){return damageBonus<30||damageMastery<GROWTH_MASTERY_CAP||healthBonus<120||healthMastery<GROWTH_MASTERY_CAP||speedBonus<5||speedMastery<GROWTH_MASTERY_CAP;}
+    public String growthUpgradeDescription(int which){
+        if(which==0)return damageBonus<30?"锋芒：所有攻击伤害 +3（基础上限30）":damageMastery<GROWTH_MASTERY_CAP?"锋芒精通：最终伤害 +1.5%（"+damageMastery+"/"+GROWTH_MASTERY_CAP+"）":"锋芒精通已满 · 票券 +12";
+        if(which==1)return healthBonus<120?"生息：生命上限 +15，恢复25点（基础上限120）":healthMastery<GROWTH_MASTERY_CAP?"生息精通：生命上限 +8，恢复10点（"+healthMastery+"/"+GROWTH_MASTERY_CAP+"）":"生息精通已满 · 票券 +15";
+        return speedBonus<5?"轻羽：移动速度 +4%（基础上限20%）":speedMastery<GROWTH_MASTERY_CAP?"轻羽精通：移动速度 +1.5%（"+speedMastery+"/"+GROWTH_MASTERY_CAP+"）":"轻羽精通已满 · 票券 +15";
+    }
+    private void applyGrowthUpgrade(int which){
+        if(which==0){
+            if(damageBonus<30){int gain=Math.min(3,30-damageBonus);damageBonus+=gain;notice="锋芒：本轮所有攻击伤害 +"+gain;}
+            else if(damageMastery<GROWTH_MASTERY_CAP){damageMastery++;notice="锋芒精通："+damageMastery+"/"+GROWTH_MASTERY_CAP+" · 最终伤害 +1.5%";}
+            else{loot=Math.min(99999,loot+12);notice="锋芒精通已满 · 本轮票券 +12";}
+        }else if(which==1){
+            if(healthBonus<120){int gain=Math.min(15,120-healthBonus);healthBonus+=gain;heal(25);notice="生息：生命上限 +"+gain+"，立即恢复25点生命";}
+            else if(healthMastery<GROWTH_MASTERY_CAP){healthMastery++;heal(10);notice="生息精通："+healthMastery+"/"+GROWTH_MASTERY_CAP+" · 生命上限 +8并恢复10点";}
+            else{loot=Math.min(99999,loot+15);notice="生息精通已满 · 本轮票券 +15";}
+        }else{
+            if(speedBonus<5){speedBonus++;notice="轻羽：移动速度 +4%（累计上限20%）";}
+            else if(speedMastery<GROWTH_MASTERY_CAP){speedMastery++;notice="轻羽精通："+speedMastery+"/"+GROWTH_MASTERY_CAP+" · 移动速度 +1.5%";}
+            else{loot=Math.min(99999,loot+15);notice="轻羽精通已满 · 本轮票券 +15";}
+        }
+    }
     public void chooseReward(int which){
         if(mode!=Mode.REWARD || which<0||which>2)return;
-        if(which==0){if(damageBonus<30){int gain=Math.min(3,30-damageBonus);damageBonus+=gain;notice="锋芒：本轮所有攻击伤害 +"+gain;}else{loot=Math.min(99999,loot+12);notice="锋芒已满 · 本轮票券 +12";}}
-        if(which==1){if(healthBonus<120){int gain=Math.min(15,120-healthBonus);healthBonus+=gain;heal(25);notice="生息：生命上限 +"+gain+"，立即恢复25点基础生命";}else{loot=Math.min(99999,loot+15);notice="生息已满 · 本轮票券 +15";}}
-        if(which==2){if(speedBonus<5){speedBonus++;notice="轻羽：移动速度 +4%（累计上限20%）";}else{loot=Math.min(99999,loot+15);notice="轻羽已满 · 本轮票券 +15";}}
+        applyGrowthUpgrade(which);
         shopOpen=false;tacticDraftOpen=false;tacticChosen=false;tacticSelected=-1;Arrays.fill(tacticOffers,-1);roomCleared=true;mode=Mode.PLAY;signal("clear",x,y,0);
     }
     public void openShop(){if(mode==Mode.REWARD){tacticDraftOpen=false;tacticSelected=-1;shopOpen=true;}}
@@ -293,14 +313,12 @@ public final class ActionGame {
         if(item==0&&bombs>=3||item==1&&snares>=3||item==2&&tonics>=3){notice="该道具已达到携带上限（3）。";return false;}
         if(item==3&&hp>=maxHp()-.01f){notice="生命值已满，无需急救补给。";return false;}
         if(item==4&&(soulKind()==0||soulEnergy>=99.99f)){notice="当前无法使用魂能结晶。";return false;}
-        if(item==5&&damageBonus>=30&&healthBonus>=120&&speedBonus>=5){notice="本轮战术改装已全部达到上限。";return false;}
+        if(item==5&&!hasGrowthUpgrade()){notice="本轮战术改装已全部达到上限。";return false;}
         loot-=price;
         if(item==0)bombs++;else if(item==1)snares++;else if(item==2)tonics++;
         else if(item==3){float before=hp;heal(maxHp()*.30f);notice="急救补给 · 恢复 "+Math.round(hp-before)+" 点生命";}
         else if(item==4){float before=soulEnergy;soulEnergy=Math.min(100,soulEnergy+35);notice="魂能结晶 · 恢复 "+Math.round(soulEnergy-before)+" 点魂能";}
-        else if(damageBonus<30){damageBonus=Math.min(30,damageBonus+3);notice="战术改装 · 本轮伤害 +3";}
-        else if(healthBonus<120){healthBonus=Math.min(120,healthBonus+15);heal(25);notice="战术改装 · 生命上限 +15并恢复25点生命";}
-        else{speedBonus=Math.min(5,speedBonus+1);notice="战术改装 · 移动速度 +4%";}
+        else applyGrowthUpgrade(damageBonus<30||damageMastery<GROWTH_MASTERY_CAP?0:healthBonus<120||healthMastery<GROWTH_MASTERY_CAP?1:2);
         if(item<3)notice=item==0?"购入爆裂瓶":item==1?"购入捕缚钉":"购入战斗兴奋剂";
         signal("purchase",x,y,item);return true;
     }
@@ -319,7 +337,7 @@ public final class ActionGame {
     }
     public void pause(){if(mode==Mode.PLAY){mode=Mode.PAUSED;notice="已暂停";}}
     public void resume(){if(mode==Mode.PAUSED)mode=Mode.PLAY;}
-    public void returnCamp(){if(mode==Mode.RESULT){mode=Mode.CAMP;clearThreat();clearSoulRuntime();clearRelicRun();careerCooldownRank=0;careerWard=0;clearTactics();room=0;damageBonus=0;healthBonus=0;speedBonus=0;bombs=0;snares=0;tonics=0;battleTonicTime=0;shopOpen=false;roomCleared=false;shield=0;dodgeCharge=0;enemies.clear();shots.clear();blocks.clear();drops.clear();hazards.clear();followUpWindow=0;hp=maxHp();notice="冒险所得已结算。选择角色，再次出发。";}}
+    public void returnCamp(){if(mode==Mode.RESULT){mode=Mode.CAMP;clearThreat();clearSoulRuntime();clearRelicRun();careerCooldownRank=0;careerWard=0;clearTactics();room=0;damageBonus=0;healthBonus=0;speedBonus=0;damageMastery=0;healthMastery=0;speedMastery=0;bombs=0;snares=0;tonics=0;battleTonicTime=0;shopOpen=false;roomCleared=false;shield=0;dodgeCharge=0;enemies.clear();shots.clear();blocks.clear();drops.clear();hazards.clear();followUpWindow=0;hp=maxHp();notice="冒险所得已结算。选择角色，再次出发。";}}
     public void abandon(){if(mode==Mode.PAUSED)finish(false);}
     public void dodge(float dx,float dy){
         if(mode!=Mode.PLAY||rollCd>0||rollTime>0)return;
