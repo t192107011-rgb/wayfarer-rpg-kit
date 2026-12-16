@@ -104,7 +104,7 @@ public final class ActionSave {
                 if(g.mode==ActionGame.Mode.CAMP&&g.careerWard>0)throw new IllegalArgumentException("营地职能状态无效");
                 if(g.soulCd>g.soulPeriod()+.0001f)throw new IllegalArgumentException("魂技冷却与专精不符");
             }
-            if(version>=12){g.careerSkillTime=f(p,"careerSkillTime",0,30);g.careerSkillDeathCd=f(p,"careerSkillDeathCd",0,2);g.careerSkillMode=n(p,"careerSkillMode",0,version>=33?5:4);if(version>=34)g.timePushCd=f(p,"timePushCd",0,9);}else{g.careerSkillTime=0;g.careerSkillDeathCd=0;g.careerSkillMode=0;g.skillCd=0;g.followUpWindow=0;}
+            if(version>=12){g.careerSkillTime=f(p,"careerSkillTime",0,30);g.careerSkillDeathCd=f(p,"careerSkillDeathCd",0,2);g.careerSkillMode=n(p,"careerSkillMode",0,version>=33?5:4);if(version>=34)g.timePushCd=f(p,"timePushCd",0,10);}else{g.careerSkillTime=0;g.careerSkillDeathCd=0;g.careerSkillMode=0;g.skillCd=0;g.followUpWindow=0;}
             g.careerCooldownRank=version>=12?n(p,"careerCooldownRank",0,8):0;
             float shieldLimit=99999f;if(version<14)g.shield=Math.min(g.shield,shieldLimit);else if(g.shield>shieldLimit)throw new IllegalArgumentException("护盾超过安全上限");
             if(version>=9){
