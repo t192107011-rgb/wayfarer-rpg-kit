@@ -817,7 +817,7 @@ public final class ActionGame {
             if(isSpec(DETECTIVE,2)&&e.stun>0)value*=1.20f;
             if(isSpec(REPORTER,1)&&e.type==3)value*=1.15f;
             // Career identities shape every deliberate hit, not only the active skill.
-            if(job()==HUNTER&&e.hex>0)value*=1.18f;if(job()==DETECTIVE&&e.hex>0)value*=1+.15f*careerTalentRank(1);
+            if(job()==HUNTER&&e.hex>0)value*=1.18f;if(job()==DETECTIVE&&e.hex>0)value*=1.20f+.15f*careerTalentRank(1);
         }
         if(job()==REPORTER){int living=0;for(Enemy candidate:enemies)if(candidate.hp>0)living++;if(living==1)value*=1.5f;}
         if(echoEligible&&relicEcho>0&&hasRelic(3)){value*=1.35f;relicEcho=0;signal("echo",e.x,e.y,65);}
