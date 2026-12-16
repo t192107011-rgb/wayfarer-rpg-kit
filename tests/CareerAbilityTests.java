@@ -13,10 +13,10 @@ public final class CareerAbilityTests {
     private static void activeSkills() throws Exception{
         ActionGame g=arena(HUNTER,0);ActionGame.Enemy target=mob(g,700,600,1000);float speed=g.speed();g.skill();
         check(target.hex>=8&&target.hp<1000&&g.speed()>speed,"hunter marks and hunts a high-threat target while entering a short hunt window");
-        g=arena(ASSASSIN,0);float x=g.x;g.skill();
-        check(g.invulnerable>=.8f&&Math.hypot(g.x-x,g.y-600)>200&&g.shield>0,"assassin performs a protected forward shadow strike and gains ward");
-        g=arena(DETECTIVE,0);target=mob(g,720,600,1000);g.skill();
-        check(target.hex>=4.5f&&target.stun>=.29f&&g.careerSkillMode==3,"detective reconstructs the scene, records clues and interrupts suspects");
+        g=arena(ASSASSIN,0);float x=g.x,assassinPeriod=g.attackPeriod();g.skill();
+        check(g.invulnerable>=.8f&&Math.hypot(g.x-x,g.y-600)>200&&g.shield>=12&&g.careerSkillTime==8&&g.attackPeriod()<assassinPeriod*.8f,"assassin performs a stronger protected shadow strike and gains an eight-second fast overdrive");
+        g=arena(DETECTIVE,0);target=mob(g,720,600,1000);g.skill();float detectiveCd=g.skillCd,beforeClueHit=target.hp;g.hitForTest(target,100);
+        check(target.hex>=6&&target.stun>=.6f&&g.careerSkillMode==3&&g.careerSkillTime==8&&beforeClueHit-target.hp>135&&g.skillCd<detectiveCd,"detective scans, interrupts, amplifies marked-target damage and cycles skill faster");
         g=arena(REPORTER,0);target=mob(g,700,600,1000);ActionGame.Enemy witness=mob(g,800,600,1000),farWitness=mob(g,100,100,1000);float before=witness.hp,farBefore=farWitness.hp;g.skill();
         check(target.hp<1000&&witness.hp<before&&farWitness.hp<farBefore&&g.careerSkillMode==4,"reporter headline conducts damage to every enemy on the field");
         g=arena(REPORTER,0);target=mob(g,700,600,1000);float singleBefore=target.hp,singleBase=g.damage();g.skill();check(singleBefore-target.hp>=singleBase*2.69f,"reporter headline keeps its 1.8 base multiplier plus the global fifty-percent solo bonus");
