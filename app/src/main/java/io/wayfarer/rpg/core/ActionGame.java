@@ -102,7 +102,7 @@ public final class ActionGame {
     public final List<SoulField> soulFields=new ArrayList<>();
     public static final class SoulField {
         public int type;public float x,y,life,tick,power;
-        public SoulField(int type,float x,float y,float power){this.type=type;this.x=x;this.y=y;this.power=power;life=type==1?5:type==3?5:4;tick=type==1?1:.5f;}
+        public SoulField(int type,float x,float y,float power){this.type=type;this.x=x;this.y=y;this.power=power;life=type==1?5:type==3?4:4;tick=type==1?1:type==3?.8f:.5f;}
     }
     public int soulKind(){return custom<0?presetSouls[hero]:profile().soul;}
     public int soulArt(){return custom<0?presetArts[hero]:profile().soulArt;}
@@ -154,7 +154,7 @@ public final class ActionGame {
         if(mode!=Mode.CAMP||slot<0||slot>=3)throw new IllegalArgumentException("仅能在营地编辑角色");
         BuildSystem.Profile copy=draft.copy();copy.name=BuildSystem.cleanName(copy.name);copy.xp=profiles[slot].xp;BuildSystem.validate(copy);profiles[slot]=copy;selectCustom(slot);
     }
-    public float skillCooldownRate(){return job()==TIMEKEEPER?1.6666667f:1f;}
+    public float skillCooldownRate(){return job()==TIMEKEEPER?1.25f:1f;}
     public float skillPeriod(){float base=Math.max(8f,24f-rank(9)*.4f-training[buildId()][2]*.35f-(custom>=0&&profile().trait==2?.8f:0)+(soulKind()==1?.5f:soulKind()==2?-.6f:0));return job()==HUNTER?base*(1-.05f*careerTalentRank(1)):base;}
     public float activeSkillPeriod(){return Math.max(4f,18f-rank(9)*.35f-coreRank(6)*.7f-training[buildId()][2]*.35f-(custom>=0&&profile().trait==2?.7f:0)+(soulKind()==1?-.5f:soulKind()==2?.4f:0)-tacticRanks[3]);}
     public float careerCooldownRate(){return 1f+careerCooldownRank*.1f+((careerSkillTime>0&&(careerSkillMode==3||careerSkillMode==4))?1f:0);}
@@ -236,7 +236,7 @@ public final class ActionGame {
     public float maxHp(){return Math.min(99999,baseMaxHp()+healthBonus+training[buildId()][1]*4+coreRank(9)*12);}
     public float baseDamage(){return (hero==0?22:hero==1?18:15)+power*2+damageBonus+(heroLevel()-1)+rank(0)*2+(custom>=0&&profile().origin==2?2:0)+characterTrait(2);}
     public float damage(){return baseDamage()*(1+coreRank(0)*.04f+specialtyRank(4)*.05f)*(hasRelic(10)?1.05f:1)*(hasRelic(3)&&hasRelic(10)?1.04f:1)*(1+.025f*Math.min(10,training[buildId()][0])+.005f*(float)Math.sqrt(Math.max(0,training[buildId()][0]-10)))*(rank(3)>0&&hp<maxHp()*.4f?1.55f:1)*(soulBuff>0?1.25f:1)*(battleTonicTime>0?1.30f:1)*(soulKind()==2?(ruptureTime>0?1.4f:corruption>=75?1.25f:corruption>=50?1.15f:1):1);}
-    public float speed(){return (hero==2?240:hero==1?215:205)*(1+speedBonus*.08f+rank(4)*.03f)*(custom<0?1:profile().origin==0?.95f:profile().origin==1?1.07f:1)*(hasRelic(11)?1.03f:1)*(background()==2?1.03f:1)*(background()==3&&hp<maxHp()*.35f?1.12f:1)*(isSpec(HUNTER,2)?1.08f:1)*(job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0?1.45f:1);}
+    public float speed(){return (hero==2?240:hero==1?215:205)*(1+speedBonus*.04f+rank(4)*.03f)*(custom<0?1:profile().origin==0?.95f:profile().origin==1?1.07f:1)*(hasRelic(11)?1.03f:1)*(background()==2?1.03f:1)*(background()==3&&hp<maxHp()*.35f?1.12f:1)*(isSpec(HUNTER,2)?1.08f:1)*(job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0?1.45f:1);}
     public float attackPeriod(){return (hero==0?.48f:hero==1?.4f:.12f)*(hero==0?1.1f:1)*(custom>=0&&profile().trait==0?1.06f:1)*(soulBuff>0?.8f:1)*(job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0?.62f:1)*(job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0?.90f:1)*(job()==REPORTER&&careerSkillMode==4&&careerSkillTime>0?.90f:1)*Math.max(.35f,training[buildId()][0]<=10?1f-.012f*training[buildId()][0]:.88f/(1f+.001f*(training[buildId()][0]-10)))*(1-.03f*coreRank(1))*(1-.04f*tacticRanks[6])*(battleTonicTime>0?.8f:1);}
     public int upgradeCost(int rank){return (int)Math.min(999999L,30L+Math.max(0,rank)*25L);}
     public int trainingCost(int rank){return (int)Math.min(999999L,45L+Math.max(0,rank)*35L);}
@@ -279,9 +279,9 @@ public final class ActionGame {
     }
     public void chooseReward(int which){
         if(mode!=Mode.REWARD || which<0||which>2)return;
-        if(which==0){if(damageBonus<40){damageBonus=Math.min(40,damageBonus+4);notice="锋芒：本轮伤害 +4";}else if(careerCooldownRank<8){careerCooldownRank++;notice="职业技能冷却速度 +10%（累计 "+(careerCooldownRank*10)+"%）";}else{loot=Math.min(99999,loot+12);notice="职业冷却已满 · 本轮票券 +12";}}
-        if(which==1){if(maxHp()<99999){int cap=healthBonus<200?200:99999-(int)baseMaxHp();int gain=(int)Math.min(20,Math.min(cap-healthBonus,99999-maxHp()));healthBonus+=Math.max(0,gain);heal(35);notice=(healthBonus<=200?"生息":"生命上限")+ "：生命上限 +"+Math.max(0,gain)+"，"+(healthBonus<=200?"阶段上限200":"最高99999")+"，基础恢复35";}else{loot=Math.min(99999,loot+15);notice="生命上限已达99999 · 本轮票券 +15";}}
-        if(which==2){if(speedBonus<6){speedBonus=Math.min(6,speedBonus+1);skillCd=0;followUpWindow=0;notice="轻羽：移速增益 +8%，技能立即就绪";}else{loot=Math.min(99999,loot+15);notice="轻羽已满 · 本轮票券 +15";}}
+        if(which==0){if(damageBonus<30){int gain=Math.min(3,30-damageBonus);damageBonus+=gain;notice="锋芒：本轮所有攻击伤害 +"+gain;}else{loot=Math.min(99999,loot+12);notice="锋芒已满 · 本轮票券 +12";}}
+        if(which==1){if(healthBonus<120){int gain=Math.min(15,120-healthBonus);healthBonus+=gain;heal(25);notice="生息：生命上限 +"+gain+"，立即恢复25点基础生命";}else{loot=Math.min(99999,loot+15);notice="生息已满 · 本轮票券 +15";}}
+        if(which==2){if(speedBonus<5){speedBonus++;notice="轻羽：移动速度 +4%（累计上限20%）";}else{loot=Math.min(99999,loot+15);notice="轻羽已满 · 本轮票券 +15";}}
         shopOpen=false;tacticDraftOpen=false;tacticChosen=false;tacticSelected=-1;Arrays.fill(tacticOffers,-1);roomCleared=true;mode=Mode.PLAY;signal("clear",x,y,0);
     }
     public void openShop(){if(mode==Mode.REWARD){tacticDraftOpen=false;tacticSelected=-1;shopOpen=true;}}
@@ -293,14 +293,14 @@ public final class ActionGame {
         if(item==0&&bombs>=3||item==1&&snares>=3||item==2&&tonics>=3){notice="该道具已达到携带上限（3）。";return false;}
         if(item==3&&hp>=maxHp()-.01f){notice="生命值已满，无需急救补给。";return false;}
         if(item==4&&(soulKind()==0||soulEnergy>=99.99f)){notice="当前无法使用魂能结晶。";return false;}
-        if(item==5&&damageBonus>=40&&careerCooldownRank>=8&&speedBonus>=6){notice="本轮战术改装已全部达到上限。";return false;}
+        if(item==5&&damageBonus>=30&&healthBonus>=120&&speedBonus>=5){notice="本轮战术改装已全部达到上限。";return false;}
         loot-=price;
         if(item==0)bombs++;else if(item==1)snares++;else if(item==2)tonics++;
         else if(item==3){float before=hp;heal(maxHp()*.30f);notice="急救补给 · 恢复 "+Math.round(hp-before)+" 点生命";}
         else if(item==4){float before=soulEnergy;soulEnergy=Math.min(100,soulEnergy+35);notice="魂能结晶 · 恢复 "+Math.round(soulEnergy-before)+" 点魂能";}
-        else if(damageBonus<40){damageBonus=Math.min(40,damageBonus+4);notice="战术改装 · 本轮伤害 +4";}
-        else if(careerCooldownRank<8){careerCooldownRank++;notice="战术改装 · 职业技能冷却速度 +5%";}
-        else{speedBonus=Math.min(6,speedBonus+1);notice="战术改装 · 移动速度 +8%";}
+        else if(damageBonus<30){damageBonus=Math.min(30,damageBonus+3);notice="战术改装 · 本轮伤害 +3";}
+        else if(healthBonus<120){healthBonus=Math.min(120,healthBonus+15);heal(25);notice="战术改装 · 生命上限 +15并恢复25点生命";}
+        else{speedBonus=Math.min(5,speedBonus+1);notice="战术改装 · 移动速度 +4%";}
         if(item<3)notice=item==0?"购入爆裂瓶":item==1?"购入捕缚钉":"购入战斗兴奋剂";
         signal("purchase",x,y,item);return true;
     }
@@ -364,8 +364,8 @@ public final class ActionGame {
             signal("careerSkill",x,y,4);if(careerTalentRank(1)>0)heal(maxHp()*.04f*careerTalentRank(1));if(careerTalentRank(2)>0)addTalentShield(4*careerTalentRank(2));notice="记者：头条发布 · 伤害传导至全体敌人";
         }else if(j==TIMEKEEPER){
             float cx=Math.max(80,Math.min(WIDTH-80,x+faceX*185)),cy=Math.max(80,Math.min(HEIGHT-80,y+faceY*185));
-            soulFields.removeIf(f->f.type==3);soulFields.add(new SoulField(3,cx,cy,damage()*(.24f+.07f*careerTalentRank(0))));
-            signal("careerSkill",cx,cy,3);notice="时针：引力场已展开 · 5秒持续牵引与伤害，场内目标承伤+50%";
+            soulFields.removeIf(f->f.type==3);soulFields.add(new SoulField(3,cx,cy,damage()*(.20f+.04f*careerTalentRank(0))));
+            signal("careerSkill",cx,cy,3);notice="时针：引力场已展开 · 4秒持续牵引与伤害，场内目标承伤+25%";
         }
         if(j!=TIMEKEEPER){
             if(soulKind()==1){addSoulWard(10);cleanse(x,y,120);}
@@ -374,8 +374,8 @@ public final class ActionGame {
     }
     public void timePush(){
         if(mode!=Mode.PLAY||job()!=TIMEKEEPER||timePushCd>0||rollTime>0)return;
-        aimAtNearest(680);timePushCd=9f;int affected=0;float base=damage()*.95f;
-        for(Enemy e:enemies)if(e.hp>0){float dx=e.x-x,dy=e.y-y,d=len(dx,dy);if(d<=285&&(d<.01f||(dx*faceX+dy*faceY)/d>.25f)){hit(e,base);e.stun=Math.max(e.stun,1.15f);float nx=d>.01f?dx/d:faceX,ny=d>.01f?dy/d:faceY;float px=e.x+nx*95,py=e.y+ny*95;if(free(px,py,e.radius())){e.x=px;e.y=py;}gainSoul(22);affected++;}}
+        aimAtNearest(680);timePushCd=10f;int affected=0;float base=damage()*.70f;
+        for(Enemy e:enemies)if(e.hp>0){float dx=e.x-x,dy=e.y-y,d=len(dx,dy);if(d<=285&&(d<.01f||(dx*faceX+dy*faceY)/d>.25f)){hit(e,base);e.stun=Math.max(e.stun,.60f);float nx=d>.01f?dx/d:faceX,ny=d>.01f?dy/d:faceY;float px=e.x+nx*95,py=e.y+ny*95;if(free(px,py,e.radius())){e.x=px;e.y=py;}gainSoul(14);affected++;}}
         signal("timePush",x,y,affected);notice="时针：时序震荡 · 大范围击退与硬直，魂能大量回复";
     }
     public void followUp(){
@@ -498,7 +498,7 @@ public final class ActionGame {
         int kind=soulKind(),j=job();soulEnergy-=40;soulCd=soulPeriod();aimAtNearest(600);float power=damage();int affected=0;
         if(kind==1){
             if(j==TIMEKEEPER){
-                for(Enemy e:enemies)if(e.hp>0){hit(e,power*3.0f*(1+.10f*careerTalentRank(2)),false);e.stun=Math.max(e.stun,2.5f);}
+                for(Enemy e:enemies)if(e.hp>0){hit(e,power*2.2f*(1+.10f*careerTalentRank(2)),false);e.stun=Math.max(e.stun,1.2f);}
                 addSoulWard(22);cleanse(x,y,420);signal("radiant",x,y,5);notice="时序裁定：全场冻结2.5秒 · 高额时序伤害、辉盾与净化";
             }else if(j==HUNTER){
                 Enemy target=hunterTarget(Float.POSITIVE_INFINITY);
@@ -523,7 +523,7 @@ public final class ActionGame {
         }else{
             payForbidden(j==REPORTER?.10f:.08f,30);
             if(j==TIMEKEEPER){
-                for(Enemy e:enemies)if(e.hp>0){e.hex=Math.max(e.hex,8f);hit(e,power*3.6f*(1+.10f*careerTalentRank(2)),false);e.stun=Math.max(e.stun,2.5f);}
+                for(Enemy e:enemies)if(e.hp>0){e.hex=Math.max(e.hex,8f);hit(e,power*2.5f*(1+.10f*careerTalentRank(2)),false);e.stun=Math.max(e.stun,1.2f);}
                 signal("forbidden",x,y,5);notice="终末回响：全场冻结2.5秒 · 更高爆发并施加诅咒，代价为生命与侵蚀";
             }else if(j==HUNTER){
                 Enemy target=hunterTarget(Float.POSITIVE_INFINITY);
@@ -570,11 +570,11 @@ public final class ActionGame {
         Iterator<SoulField> it=soulFields.iterator();while(it.hasNext()){
             SoulField f=it.next();float elapsed=Math.min(dt,f.life);f.life=Math.max(0,f.life-elapsed);f.tick-=elapsed;
             if(f.tick<=.0001f){
-                f.tick+=f.type==1?1:.5f;float radius=f.type==1?175:f.type==3?250+20*careerTalentRank(1):185;
+                f.tick+=f.type==1?1:f.type==3?.8f:.5f;float radius=f.type==1?175:f.type==3?215+15*careerTalentRank(1):185;
                 for(Enemy e:enemies)if(e.hp>0&&len(e.x-f.x,e.y-f.y)<radius){
                     if(f.type==2){pull(e,f.x,f.y,40);e.hex=3;}
-                    if(f.type==3)pull(e,f.x,f.y,34);
-                    hit(e,f.power*(f.type==1?.35f:f.type==3?1f:.5f),false);
+                    if(f.type==3)pull(e,f.x,f.y,18);
+                    hit(e,f.power*(f.type==1?.35f:f.type==3?.55f:.5f),false);
                 }
                 if(f.type==1){cleanse(f.x,f.y,175);if(len(x-f.x,y-f.y)<175)heal(maxHp()*.02f);}
                 signal(f.type==1?"radiant":f.type==3?"gravity":"forbidden",f.x,f.y,(int)radius);
@@ -587,7 +587,7 @@ public final class ActionGame {
         aimAtNearest(680);
         if(job()==TIMEKEEPER){
             attackCd=attackPeriod();attackAnim=0;comboWindow=.85f;combo=(combo+1)%3;dodgeCharge=0;
-            float pulse=damage()*.32f;int affected=0;for(Enemy e:enemies)if(e.hp>0){hit(e,pulse);affected++;}
+            float pulse=damage()*.20f;int affected=0;for(Enemy e:enemies)if(e.hp>0){hit(e,pulse);affected++;}
             signal("timePulse",x,y,affected);return;
         }
         if(job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0){double base=Math.atan2(faceY,faceX);int spread=(careerKnifeCount()-1)/2;for(int i=-spread;i<=spread;i++)throwKnife((float)Math.cos(base+i*.22),(float)Math.sin(base+i*.22),damage()*(spread==2?.28f:.35f));}
@@ -800,7 +800,7 @@ public final class ActionGame {
         if(job()==REPORTER){int living=0;for(Enemy candidate:enemies)if(candidate.hp>0)living++;if(living==1)value*=1.5f;}
         if(echoEligible&&relicEcho>0&&hasRelic(3)){value*=1.35f;relicEcho=0;signal("echo",e.x,e.y,65);}
         value*=e.hex>0?1.15f*(hasRelic(6)?1.1f:1)*(1+.12f*tacticRanks[4]):1;
-        if(job()==TIMEKEEPER)for(SoulField field:soulFields)if(field.type==3&&field.life>0&&len(e.x-field.x,e.y-field.y)<250+20*careerTalentRank(1)){value*=1.5f;break;}
+        if(job()==TIMEKEEPER)for(SoulField field:soulFields)if(field.type==3&&field.life>0&&len(e.x-field.x,e.y-field.y)<250+20*careerTalentRank(1)){value*=1.25f;break;}
         if(echoEligible&&coreRank(2)>0&&e.stun>0)value*=1+.12f*coreRank(2);if(echoEligible&&job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0)value*=1+.10f*careerTalentRank(1);float beforeGuard=e.guard;float guardFactor=e.guardType==2?.65f:1f;float guardDamage=value*guardFactor;float absorbed=Math.min(e.guard,guardDamage);e.guard=Math.max(0,e.guard-absorbed);float healthLeak=Math.min(value,absorbed/guardFactor);value-=healthLeak;if(absorbed>0){e.guardDelay=2.5f;signal("enemyShield",e.x,e.y,(int)absorbed);}if(beforeGuard>0&&e.guard<=.0001f)breakEnemyGuard(e);float dealt=Math.min(e.hp,value);e.hp=Math.max(0,e.hp-value);
         e.flash=.12f;if(absorbed==0)e.stun=Math.max(e.stun,e.type==3?.03f:e.type==2||e.type==4?.06f:.12f);signal("hit",e.x,e.y,(int)value);
         if(dealt>0&&job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0)heal(dealt*.12f);
