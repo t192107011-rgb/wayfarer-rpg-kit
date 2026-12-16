@@ -64,7 +64,7 @@ public final class CareerAbilityTests {
         g=arena(REPORTER,0);g.careerTalents[g.buildId()][g.job()*3+2]=2;e=mob(g,700,600,1000);g.skill();check(g.shield>=8,"reporter ward node works");
         System.out.println("PASS twelve career talent effects");
     }
-    private static void growthUpgrades(){
+    private static void growthUpgrades()throws Exception{
         ActionGame g=arena(HUNTER,0);g.damageBonus=29;g.mode=ActionGame.Mode.REWARD;g.chooseReward(0);
         check(g.damageBonus==30,"damage growth upgrade has a hard per-run cap of thirty");
         g=arena(HUNTER,0);g.healthBonus=119;g.hp=g.maxHp()-10;g.mode=ActionGame.Mode.REWARD;g.chooseReward(1);
