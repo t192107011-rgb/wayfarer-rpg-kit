@@ -238,7 +238,7 @@ public final class ActionGame {
     public float baseDamage(){return (hero==0?22:hero==1?18:15)+power*2+damageBonus+(heroLevel()-1)+rank(0)*2+(custom>=0&&profile().origin==2?2:0)+characterTrait(2);}
     public float damage(){return baseDamage()*(1+.015f*damageMastery)*(1+coreRank(0)*.04f+specialtyRank(4)*.05f)*(hasRelic(10)?1.05f:1)*(hasRelic(3)&&hasRelic(10)?1.04f:1)*(1+.025f*Math.min(10,training[buildId()][0])+.005f*(float)Math.sqrt(Math.max(0,training[buildId()][0]-10)))*(rank(3)>0&&hp<maxHp()*.4f?1.55f:1)*(soulBuff>0?1.25f:1)*(battleTonicTime>0?1.30f:1)*(soulKind()==2?(ruptureTime>0?1.4f:corruption>=75?1.25f:corruption>=50?1.15f:1):1);}
     public float speed(){return (hero==2?240:hero==1?215:205)*(1+speedBonus*.04f+.015f*speedMastery+rank(4)*.03f)*(custom<0?1:profile().origin==0?.95f:profile().origin==1?1.07f:1)*(hasRelic(11)?1.03f:1)*(background()==2?1.03f:1)*(background()==3&&hp<maxHp()*.35f?1.12f:1)*(isSpec(HUNTER,2)?1.08f:1)*(job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0?1.45f:1);}
-    public float attackPeriod(){return (hero==0?.48f:hero==1?.4f:.12f)*(hero==0?1.1f:1)*(custom>=0&&profile().trait==0?1.06f:1)*(soulBuff>0?.8f:1)*(job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0?.62f:1)*(job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0?.90f:1)*(job()==REPORTER&&careerSkillMode==4&&careerSkillTime>0?.90f:1)*Math.max(.35f,training[buildId()][0]<=10?1f-.012f*training[buildId()][0]:.88f/(1f+.001f*(training[buildId()][0]-10)))*(job()==TIMEKEEPER?1.5f:1f)*(1-.03f*coreRank(1))*(1-.04f*tacticRanks[6])*(battleTonicTime>0?.8f:1);}
+    public float attackPeriod(){return (hero==0?.48f:hero==1?.4f:.12f)*(hero==0?1.1f:1)*(custom>=0&&profile().trait==0?1.06f:1)*(soulBuff>0?.8f:1)*(job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0?.62f:1)*(job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0?.78f:1)*(job()==REPORTER&&careerSkillMode==4&&careerSkillTime>0?.90f:1)*Math.max(.35f,training[buildId()][0]<=10?1f-.012f*training[buildId()][0]:.88f/(1f+.001f*(training[buildId()][0]-10)))*(job()==TIMEKEEPER?1.5f:1f)*(1-.03f*coreRank(1))*(1-.04f*tacticRanks[6])*(battleTonicTime>0?.8f:1);}
     public int upgradeCost(int rank){return (int)Math.min(999999L,30L+Math.max(0,rank)*25L);}
     public int trainingCost(int rank){return (int)Math.min(999999L,45L+Math.max(0,rank)*35L);}
     public boolean train(int route){if(mode!=Mode.CAMP||route<0||route>=4)return false;int rank=training[buildId()][route];if(rank>=999999){notice="该训练路线已达到安全等级上限。";return false;}int cost=trainingCost(rank);if(bank<cost){notice="训练还需要 "+(cost-bank)+" 枚营地储备。";return false;}bank-=cost;training[buildId()][route]++;hp=maxHp();notice=new String[]{"武器训练提升：伤害与攻速成长。","生存训练提升：最大生命成长。","战术训练提升：闪避与技能周转成长。","灵魂研究提升：初始魂能与魂技冷却成长。"}[route]+" · 等级 "+training[buildId()][route];return true;}
@@ -279,6 +279,7 @@ public final class ActionGame {
         notice=ROOM_NAMES[room-1]+" · 清除敌人开启出口";signal("enter",x,y,room);
     }
     public boolean hasGrowthUpgrade(){return damageBonus<30||damageMastery<GROWTH_MASTERY_CAP||healthBonus<120||healthMastery<GROWTH_MASTERY_CAP||speedBonus<5||speedMastery<GROWTH_MASTERY_CAP;}
+    public boolean allGrowthMastered(){return damageBonus>=30&&damageMastery>=GROWTH_MASTERY_CAP&&healthBonus>=120&&healthMastery>=GROWTH_MASTERY_CAP&&speedBonus>=5&&speedMastery>=GROWTH_MASTERY_CAP;}
     public String growthUpgradeDescription(int which){
         if(which==0)return damageBonus<30?"锋芒：所有攻击伤害 +3（基础上限30）":damageMastery<GROWTH_MASTERY_CAP?"锋芒精通：最终伤害 +1.5%（"+damageMastery+"/"+GROWTH_MASTERY_CAP+"）":"锋芒精通已满 · 票券 +500";
         if(which==1)return healthBonus<120?"生息：生命上限 +15，恢复25点（基础上限120）":healthMastery<GROWTH_MASTERY_CAP?"生息精通：生命上限 +8，恢复10点（"+healthMastery+"/"+GROWTH_MASTERY_CAP+"）":"生息精通已满 · 票券 +750";
@@ -358,7 +359,7 @@ public final class ActionGame {
     public void skill(){
         if(mode!=Mode.PLAY||rollTime>0||skillCd>0)return;
         aimAtNearest(680);
-        int j=job();skillCd=skillPeriod();careerSkillMode=j+1;careerSkillTime=j==TIMEKEEPER?5f:6f;float power=damage();int affected=0;
+        int j=job();skillCd=skillPeriod();careerSkillMode=j+1;careerSkillTime=j==TIMEKEEPER?5f:(j==ASSASSIN||j==DETECTIVE?8f:6f);float power=damage();int affected=0;
         if(j==HUNTER){
             if(careerTalentRank(2)>0)addTalentShield(8*careerTalentRank(2));
             Enemy target=hunterTarget(Float.POSITIVE_INFINITY);
@@ -368,11 +369,11 @@ public final class ActionGame {
         }else if(j==ASSASSIN){
             aimAtNearest(600);float ox=x,oy=y;invulnerable=Math.max(invulnerable,.85f);
             for(int i=0;i<Math.min(64,44+careerTalentRank(0)*5);i++){if(!free(x+faceX*5,y+faceY*5,PLAYER_RADIUS))break;movePlayer(faceX*5,faceY*5);}
-            for(Enemy e:enemies)if(e.hp>0&&segmentDistance(e.x,e.y,ox,oy,x,y)<e.radius()+35){hit(e,power*1.65f,false);affected++;}
-            addTalentShield(8+affected*3);signal("careerSkill",x,y,2);notice="刺客：影袭 · 突进并获得影盾";
+            for(Enemy e:enemies)if(e.hp>0&&segmentDistance(e.x,e.y,ox,oy,x,y)<e.radius()+35){hit(e,power*1.95f,false);affected++;}
+            addTalentShield(12+affected*4);signal("careerSkill",x,y,2);notice="刺客：影袭 · 突进处决并获得强化影盾";
         }else if(j==DETECTIVE){
-            addTalentShield(10+5*careerTalentRank(2));
-            for(Enemy e:enemies)if(e.hp>0){e.hex=Math.max(e.hex,4.5f+.5f*careerTalentRank(0));e.stun=Math.max(e.stun,.3f);affected++;}
+            addTalentShield(12+6*careerTalentRank(2));
+            for(Enemy e:enemies)if(e.hp>0){e.hex=Math.max(e.hex,6f+.5f*careerTalentRank(0));e.stun=Math.max(e.stun,.6f);affected++;}
             signal("careerSkill",x,y,3);notice="警探：现场重构 · "+affected+" 个目标进入调查";
         }else if(j==REPORTER){
             Enemy headline=null;int living=0;for(Enemy e:enemies)if(e.hp>0){living++;if(e.hp>(headline==null?-1:headline.hp))headline=e;}
@@ -654,8 +655,11 @@ public final class ActionGame {
         if(attackAnim>0){
             attackAnim=dec(attackAnim,dt);
             if(hero==2&&attackAnim>0){
-                movePlayer(faceX*520*dt,faceY*520*dt);
-                for(Enemy e:enemies)if(e.hp>0&&!swingHits.contains(e.id)&&segmentDistance(e.x,e.y,x-faceX*35,y-faceY*35,x+faceX*35,y+faceY*35)<e.radius()+24){swingHits.add(e.id);hit(e,damage()*swingBoost);}
+                float fromX=x,fromY=y;movePlayer(faceX*520*dt,faceY*520*dt);
+                float toX=x+faceX*36,toY=y+faceY*36;
+                for(Enemy e:enemies)if(e.hp>0&&!swingHits.contains(e.id)&&segmentDistance(e.x,e.y,fromX,fromY,toX,toY)<e.radius()+26&&lineClear(fromX,fromY,e.x,e.y)){
+                    swingHits.add(e.id);hit(e,damage()*swingBoost);hitStop=Math.max(hitStop,.015f);
+                }
             }else if(hero!=1&&attackAnim<.18f&&attackAnim>.04f){
                 float range=meleeReach(),cos=hero==0?-.05f:.1f;
                 if(hero==0){final float r=meleeReach();final float c=.0f;shots.removeIf(p->{if(p.friendly)return false;float dx=p.x-x,dy=p.y-y,d=len(dx,dy);return d<r&&(d<.01f||(dx*faceX+dy*faceY)/d>c);});}
@@ -819,17 +823,17 @@ public final class ActionGame {
         if(echoEligible&&relicEcho>0&&hasRelic(3)){value*=1.35f;relicEcho=0;signal("echo",e.x,e.y,65);}
         value*=e.hex>0?1.15f*(hasRelic(6)?1.1f:1)*(1+.12f*tacticRanks[4]):1;
         if(job()==TIMEKEEPER)for(SoulField field:soulFields)if(field.type==3&&field.life>0&&len(e.x-field.x,e.y-field.y)<215+15*careerTalentRank(1)){value*=1.25f;break;}
-        if(echoEligible&&coreRank(2)>0&&e.stun>0)value*=1+.12f*coreRank(2);if(echoEligible&&job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0)value*=1+.10f*careerTalentRank(1);float beforeGuard=e.guard;float guardFactor=e.guardType==2?.65f:1f;float guardDamage=value*guardFactor;float absorbed=Math.min(e.guard,guardDamage);e.guard=Math.max(0,e.guard-absorbed);float healthLeak=Math.min(value,absorbed/guardFactor);value-=healthLeak;if(absorbed>0){e.guardDelay=2.5f;signal("enemyShield",e.x,e.y,(int)absorbed);}if(beforeGuard>0&&e.guard<=.0001f)breakEnemyGuard(e);float dealt=Math.min(e.hp,value);e.hp=Math.max(0,e.hp-value);
+        if(echoEligible&&coreRank(2)>0&&e.stun>0)value*=1+.12f*coreRank(2);if(echoEligible&&job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0)value*=1+.15f+.10f*careerTalentRank(1);float beforeGuard=e.guard;float guardFactor=e.guardType==2?.65f:1f;float guardDamage=value*guardFactor;float absorbed=Math.min(e.guard,guardDamage);e.guard=Math.max(0,e.guard-absorbed);float healthLeak=Math.min(value,absorbed/guardFactor);value-=healthLeak;if(absorbed>0){e.guardDelay=2.5f;signal("enemyShield",e.x,e.y,(int)absorbed);}if(beforeGuard>0&&e.guard<=.0001f)breakEnemyGuard(e);float dealt=Math.min(e.hp,value);e.hp=Math.max(0,e.hp-value);
         e.flash=.12f;if(absorbed==0)e.stun=Math.max(e.stun,e.type==3?.03f:e.type==2||e.type==4?.06f:.12f);signal("hit",e.x,e.y,(int)value);
         if(dealt>0&&job()==HUNTER&&careerSkillMode==1&&careerSkillTime>0)heal(dealt*.12f);
         if(dealt>0&&echoEligible){
-            if(job()==ASSASSIN&&len(e.x-x,e.y-y)<150)addTalentShield(1f);
-            if(job()==DETECTIVE){e.hex=Math.max(e.hex,3.5f);skillCd=Math.max(0,skillCd-.05f);}
+            if(job()==ASSASSIN&&len(e.x-x,e.y-y)<175)addTalentShield(2f);
+            if(job()==DETECTIVE){e.hex=Math.max(e.hex,5f);skillCd=Math.max(0,skillCd-.15f);}
             if(job()==REPORTER){
                 for(Enemy candidate:enemies)if(candidate!=e&&candidate.hp>0){float relayDamage=dealt*(.50f+.05f*careerTalentRank(0));hit(candidate,relayDamage,false,false);signal("careerRelay",candidate.x,candidate.y,(int)relayDamage);}
             }
         }
-        if(job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0&&dealt>0){addTalentShield(1+2*careerTalentRank(2));if(e.hp<=0){activeSkillCd=0;heal(maxHp()*.03f);}}
+        if(job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0&&dealt>0){addTalentShield(2+3*careerTalentRank(2));if(e.hp<=0){activeSkillCd=0;heal(maxHp()*.05f);}}
         if(charge&&dealt>0){gainSoul(Math.min(4,dealt*.08f));if(soulBuff>0)heal(Math.min(maxHp()*.015f,dealt*.08f));}
     }
     private boolean assassinOverdrive(){return job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0;}
@@ -837,7 +841,7 @@ public final class ActionGame {
     private void hurt(float value,boolean ranged,boolean burning){
         if(invulnerable>0||mode!=Mode.PLAY)return;
         if(assassinOverdrive()&&(ranged||burning)){signal("evade",x,y,burning?2:1);return;}
-        value*= (custom>=0&&profile().trait==1?1.12f:1)*(job()==DETECTIVE&&careerSkillMode==3&&careerSkillTime>0?.90f:1)*(job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0?.75f:1)*(rank(3)>0?1.15f:1)*(soulKind()==2?1+corruption*.004f:1);
+        value*= (custom>=0&&profile().trait==1?1.12f:1)*(job()==DETECTIVE&&careerSkillMode==3&&careerSkillTime>0?.80f:1)*(job()==ASSASSIN&&careerSkillMode==2&&careerSkillTime>0?.75f:1)*(rank(3)>0?1.15f:1)*(soulKind()==2?1+corruption*.004f:1);
         float wardTaken=Math.min(soulWard,value);soulWard-=wardTaken;value-=wardTaken;
         float careerTaken=Math.min(careerWard,value);careerWard-=careerTaken;value-=careerTaken;
         float shieldBefore=shield;float talentTaken=Math.min(shield,value);shield-=talentTaken;value-=talentTaken;float absorbed=talentTaken+wardTaken+careerTaken;if(shieldBefore>0&&shield<=.0001f&&coreRank(11)>0){for(Enemy e:enemies)if(e.hp>0&&len(e.x-x,e.y-y)<145)hit(e,talentTaken*.60f*coreRank(11),false);signal("shieldBreak",x,y,145);}
@@ -850,10 +854,10 @@ public final class ActionGame {
     }
     private void finish(boolean victory){
         if(mode==Mode.RESULT||mode==Mode.CAMP)return;
-        won=victory;int rawReward=victory?loot+40:(int)(loot*.7f);int reward=Math.round(rawReward*(1+coreRank(13)*.05f));bank=Math.min(999999,bank+reward);
+        won=victory;int rawReward=victory?loot+40:(allGrowthMastered()?loot:(int)(loot*.7f));int reward=Math.round(rawReward*(1+coreRank(13)*.05f));bank=Math.min(999999,bank+reward);
         int gained=kills*6+(victory?50:10);if(isSpec(REPORTER,2))gained=gained*120/100;
         gainExperience(gained);
-        if(victory)wins=Math.min(999999,wins+1);mode=Mode.RESULT;notice=(victory?"长夜已尽":"灯火尚存")+" · 带回 "+reward+" 票券";signal(victory?"victory":"death",x,y,reward);
+        if(victory)wins=Math.min(999999,wins+1);mode=Mode.RESULT;notice=(victory?"长夜已尽":"灯火尚存")+(victory?"":" · "+(allGrowthMastered()?"全项精通保全100%票券":"按70%结算"))+" · 带回 "+reward+" 票券";signal(victory?"victory":"death",x,y,reward);
     }
     private void movePlayer(float dx,float dy){if(free(x+dx,y,PLAYER_RADIUS))x+=dx;if(free(x,y+dy,PLAYER_RADIUS))y+=dy;}
     private void moveEnemy(Enemy e,float dx,float dy){
