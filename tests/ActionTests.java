@@ -63,6 +63,7 @@ public final class ActionTests {
         check(e.hp==178,"single sword swing cannot repeatedly hit same target");
         ticks(g,in,60);check(e.hp<150,"held attack repeats combo");
         g=game(1);e=mob(g,0,720,600,100);e.stun=1;in.attack=true;ticks(g,in,22);check(e.hp<100,"bow projectile travels and hits");
+        g=new ActionGame();g.selectHero(2);g.start(385);g.blocks.clear();g.enemies.clear();g.x=500;g.y=500;ActionGame.Enemy daggerTarget=mob(g,0,560,500,500);ActionGame.Input daggerInput=new ActionGame.Input();daggerInput.attack=true;g.update(.05f,daggerInput);g.update(.05f,daggerInput);check(daggerTarget.hp<500,"dagger basic attack swept dash hitbox reliably connects with enemies along its path");
         g=new ActionGame();g.selectHero(2);g.chooseCareer(CareerSystem.REPORTER,0,0);g.start(38471);g.blocks.clear();g.enemies.clear();g.x=560;g.y=600;e=mob(g,0,615,600,100);g.skill();check(e.hp<100&&g.careerSkillMode==4&&g.careerSkillTime>0&&g.skillCd>0,"reporter opens a headline propagation window");float eh=e.hp;g.skill();check(e.hp==eh,"career skill cooldown prevents repeat");
         g=game(0);e=mob(g,0,590,600,100);e.state=1;e.timer=.01f;g.dodge(0,-1);float health=g.hp;in.attack=false;ticks(g,in,2);check(g.hp==health,"dodge invulnerability avoids melee");check(g.y<600,"dodge moves immediately");
         float cd=g.rollCd;g.dodge(1,0);check(g.rollCd==cd,"dodge cooldown honored");
@@ -269,6 +270,7 @@ public final class ActionTests {
         check(g.bank==500&&g.loot==80,"pickup currency remains isolated from camp bank");
         g.mode=ActionGame.Mode.REWARD;g.openShop();check(g.buyShopItem(0)&&g.loot==56&&g.bank==500,"run shop spends only expedition tickets");
         g.closeShop();g.mode=ActionGame.Mode.PAUSED;g.abandon();check(g.bank==539&&g.loot==56,"defeat settlement transfers only seventy percent of remaining run tickets");
+                g.returnCamp();g.start(703);g.damageBonus=30;g.healthBonus=120;g.speedBonus=5;g.damageMastery=ActionGame.GROWTH_MASTERY_CAP;g.healthMastery=ActionGame.GROWTH_MASTERY_CAP;g.speedMastery=ActionGame.GROWTH_MASTERY_CAP;g.loot=100;g.mode=ActionGame.Mode.PAUSED;g.abandon();check(g.bank==639,"death or abandonment preserves one hundred percent of tickets after all three growth paths are fully mastered");
         g.returnCamp();int before=g.bank;check(g.buyFieldPermit(0)&&g.bank==before-80,"permanent expedition permit spends only camp bank");
         g.start(702);check(Math.abs(g.shield-20f)<.01f&&g.shield<=g.talentShieldLimit()&&g.loot==0,"guard permit grants a capped starting shield without adding ticket permit rewards");g.loot=30;g.enemies.clear();
         g.mode=ActionGame.Mode.REWARD;g.openShop();check(g.buyShopItem(0)&&g.loot==6&&g.bank==before-80,"second run shop purchase leaves camp bank untouched");
