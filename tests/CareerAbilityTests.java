@@ -77,7 +77,7 @@ public final class CareerAbilityTests {
         check(g.healthMastery==1&&g.maxHp()==beforeHp+8&&g.hp>beforeHp-30,"health mastery adds capped max health and a small heal");
         g=arena(HUNTER,0);g.speedBonus=5;g.mode=ActionGame.Mode.REWARD;float beforeSpeed=g.speed();g.chooseReward(2);
         check(g.speedMastery==1&&g.speed()>beforeSpeed,"speed mastery adds a bounded movement increase");
-        g.damageMastery=ActionGame.GROWTH_MASTERY_CAP;g.healthMastery=ActionGame.GROWTH_MASTERY_CAP;g.speedMastery=ActionGame.GROWTH_MASTERY_CAP;g.mode=ActionGame.Mode.REWARD;int beforeLoot=g.loot;g.chooseReward(0);
+        g.damageBonus=30;g.healthBonus=120;g.speedBonus=5;g.damageMastery=ActionGame.GROWTH_MASTERY_CAP;g.healthMastery=ActionGame.GROWTH_MASTERY_CAP;g.speedMastery=ActionGame.GROWTH_MASTERY_CAP;g.mode=ActionGame.Mode.REWARD;int beforeLoot=g.loot;g.chooseReward(0);
         check(g.loot==beforeLoot+12&&!g.hasGrowthUpgrade(),"fully mastered growth converts future picks into tickets");
         ActionGame restored=ActionSave.decode(ActionSave.encode(g));check(restored.damageMastery==g.damageMastery&&restored.healthMastery==g.healthMastery&&restored.speedMastery==g.speedMastery,"growth mastery persists through save and restore");
         System.out.println("PASS capped in-run growth upgrades");
