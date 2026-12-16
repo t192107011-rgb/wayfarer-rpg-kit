@@ -64,6 +64,15 @@ public final class CareerAbilityTests {
         g=arena(REPORTER,0);g.careerTalents[g.buildId()][g.job()*3+2]=2;e=mob(g,700,600,1000);g.skill();check(g.shield>=8,"reporter ward node works");
         System.out.println("PASS twelve career talent effects");
     }
+    private static void growthUpgrades(){
+        ActionGame g=arena(HUNTER,0);g.damageBonus=29;g.mode=ActionGame.Mode.REWARD;g.chooseReward(0);
+        check(g.damageBonus==30,"damage growth upgrade has a hard per-run cap of thirty");
+        g=arena(HUNTER,0);g.healthBonus=119;g.hp=g.maxHp()-10;g.mode=ActionGame.Mode.REWARD;g.chooseReward(1);
+        check(g.healthBonus==120&&g.hp>g.maxHp()-10,"health growth upgrade grants a capped fifteen-point increase and a smaller heal");
+        g=arena(HUNTER,0);g.speedBonus=4;g.skillCd=3;g.followUpWindow=2;g.mode=ActionGame.Mode.REWARD;g.chooseReward(2);
+        check(g.speedBonus==5&&Math.abs(g.skillCd-3)<.001f&&Math.abs(g.followUpWindow-2)<.001f,"speed growth upgrade grants four percent without refreshing skills or follow-ups");
+        System.out.println("PASS capped in-run growth upgrades");
+    }
     private static void careerTreeBudgetAndReset(){
         ActionGame g=arena(HUNTER,0);g.experience[g.hero]=1200;g.pause();g.abandon();g.returnCamp();
         check(!g.learnCareerTalent(2),"career final node is locked before its prerequisite");
@@ -73,7 +82,7 @@ public final class CareerAbilityTests {
         System.out.println("PASS career talent point budget, prerequisites and full respec");
     }
     public static void main(String[] args)throws Exception{
-        activeSkills();soulForms();careerTreeEffects();careerTreeBudgetAndReset();
+        activeSkills();soulForms();careerTreeEffects();growthUpgrades();careerTreeBudgetAndReset();
         ActionGame g=arena(HUNTER,0);ActionGame.Enemy distant=mob(g,g.x+300,g.y,1000);distant.hex=5;g.hitForTest(distant,100);check(distant.hp<900,"hunter's marked target passive is tested through a mark");
         g=arena(ASSASSIN,0);ActionGame.Enemy close=mob(g,g.x+90,g.y,1000);float shield=g.shield;g.hitForTest(close,40);check(g.shield>shield,"assassin gains guard from close-quarters hits");
         g=arena(DETECTIVE,0);ActionGame.Enemy suspect=mob(g,g.x+90,g.y,1000);g.hitForTest(suspect,20);check(suspect.hex>=3.5f,"detective marks evidence targets on hit");
