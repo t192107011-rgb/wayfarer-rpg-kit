@@ -381,8 +381,8 @@ public final class WorldView extends View implements Choreographer.FrameCallback
         text(c,"封 锁 线 补 给",480,112,29,cream,true);
         text(c,"先选中一项奖励，再按下确认领取；误触不会直接消耗选择",480,145,15,muted,true);
         if(game.room>0)text(c,WorldSetting.REPORTS[game.room-1],480,174,12,gold,true);
-        String[] titles={game.damageBonus>=40?"职业技能冷却": "锋芒",game.healthBonus>=200?(game.maxHp()>=99999?"局内资金":"生命上限"):"生息",game.speedBonus>=6?"局内资金":"轻羽"};
-        String[] body={game.damageBonus<40?"所有攻击伤害 +4（上限40）":game.careerCooldownRank<8?"职业技能冷却速度 +10%（上限80%）":"冷却速度已满，票券 +12",game.healthBonus<200?"生命上限 +20（原升级阶段上限200）":game.maxHp()<99999?"生命上限继续 +20（最高99999）":"生命上限已达99999，票券 +15",game.speedBonus<6?"移动速度 +8%，技能就绪":"局内资金 +15"};
+        String[] titles={game.damageBonus>=30?"局内资金":"锋芒",game.healthBonus>=120?"局内资金":"生息",game.speedBonus>=5?"局内资金":"轻羽"};
+        String[] body={game.damageBonus<30?"所有攻击伤害 +3（本轮上限30）":"已达上限，改为票券 +12",game.healthBonus<120?"生命上限 +15，立即恢复25点生命（本轮上限120）":"已达上限，改为票券 +15",game.speedBonus<5?"移动速度 +4%（本轮上限20%）":"已达上限，改为票券 +15"};
         for(int i=0;i<3;i++){
             int x=45+i*300;boolean picked=selectedReward==i;
             rounded(c,x,195,270,174,12,picked?0xFF52634C:0xFF2D4545);
@@ -427,7 +427,7 @@ public final class WorldView extends View implements Choreographer.FrameCallback
             rounded(c,x,y,290,128,10,0xFF2D4545);text(c,title[i],x+145,y+27,19,gold,true);
             text(c,desc[i],x+145,y+57,12,cream,true);
             if(count[i]>=0)text(c,"持有 "+count[i]+" / 3",x+145,y+81,12,muted,true);
-            boolean enabled=game.loot>=game.shopPrice(i)&&(i>=3||(count[i]<3))&&(i!=3||game.hp<game.maxHp()-.01f)&&(i!=4||(game.soulKind()>0&&game.soulEnergy<99.99f))&&(i!=5||game.damageBonus<40||game.careerCooldownRank<8||game.speedBonus<6);
+            boolean enabled=game.loot>=game.shopPrice(i)&&(i>=3||(count[i]<3))&&(i!=3||game.hp<game.maxHp()-.01f)&&(i!=4||(game.soulKind()>0&&game.soulEnergy<99.99f))&&(i!=5||game.damageBonus<30||game.healthBonus<120||game.speedBonus<5);
             button(c,x+55,y+88,180,30,"购买 · "+game.shopPrice(i),enabled);
         }
         text(c,"道具随远征结束清空；急救、魂能与战术改装立即生效。",480,455,12,muted,true);button(c,365,478,230,38,"返回补给选择",true);
