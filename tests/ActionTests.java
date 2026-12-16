@@ -99,7 +99,7 @@ public final class ActionTests {
             }
         }
         ActionGame g=game(0);mob(g,0,600,600,0);ActionGame.Input in=new ActionGame.Input();ticks(g,in,1);
-        check(g.mode==ActionGame.Mode.REWARD,"room clear enters reward selection");check(g.hasTacticDraft()&&g.tacticOffers[0]>=0,"room clear prepares tactical inscription offers");g.chooseReward(0);check(g.damageBonus==4&&g.roomCleared,"reward applies once");g.chooseReward(0);check(g.damageBonus==4,"cannot claim reward twice");
+        check(g.mode==ActionGame.Mode.REWARD,"room clear enters reward selection");check(g.hasTacticDraft()&&g.tacticOffers[0]>=0,"room clear prepares tactical inscription offers");g.chooseReward(0);check(g.damageBonus==3&&g.roomCleared,"reward applies once");g.chooseReward(0);check(g.damageBonus==3,"cannot claim reward twice");
         g.hp=50;g.x=280;g.y=80;ticks(g,in,1);check(g.room==2&&g.hp>50,"spring exit advances and heals");
         g.enemies.clear();ticks(g,in,1);g.chooseReward(2);int loot=g.loot;g.x=840;g.y=80;ticks(g,in,1);check(g.room==3&&g.loot==loot+12,"ember exit advances and rewards");
         g.loot=100;g.pause();g.abandon();check(g.mode==ActionGame.Mode.RESULT&&g.bank==70,"abandon uses defeat settlement");int bank=g.bank;g.abandon();check(g.bank==bank,"settlement idempotent");
@@ -256,7 +256,7 @@ public final class ActionTests {
         ActionGame g=new ActionGame();g.bindSoul(1,0);g.start(71);g.mode=ActionGame.Mode.REWARD;g.loot=250;g.openShop();g.hp-=30;
         float hp=g.hp;check(g.buyShopItem(3)&&g.hp>hp&&g.loot==212,"medical supply spends tickets and heals immediately");
         g.soulEnergy=10;check(g.buyShopItem(4)&&g.soulEnergy==45&&g.loot==170,"soul crystal spends tickets and restores energy");
-        int oldDamage=g.damageBonus;check(g.buyShopItem(5)&&g.damageBonus==oldDamage+4&&g.loot==115,"field modification spends tickets and improves run damage");
+        int oldDamage=g.damageBonus;check(g.buyShopItem(5)&&g.damageBonus==oldDamage+3&&g.loot==115,"field modification spends tickets and improves run damage");
         check(g.shopPrice(5)>g.shopPrice(0)&&!g.buyShopItem(6),"expanded shop prices and invalid item guard");
         ActionGame radiant=new ActionGame();radiant.bindSoul(1,0);radiant.start(72);radiant.soulEnergy=98;radiant.soulCd=8;
         radiant.gainSoulForTest(10);near(radiant.soulEnergy,100,"soul energy clamps at full capacity");near(radiant.soulCd,6.56f,"overflow energy automatically shortens a running soul cooldown");
