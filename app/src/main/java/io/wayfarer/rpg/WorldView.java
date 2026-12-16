@@ -381,8 +381,8 @@ public final class WorldView extends View implements Choreographer.FrameCallback
         text(c,"封 锁 线 补 给",480,112,29,cream,true);
         text(c,"先选中一项奖励，再按下确认领取；误触不会直接消耗选择",480,145,15,muted,true);
         if(game.room>0)text(c,WorldSetting.REPORTS[game.room-1],480,174,12,gold,true);
-        String[] titles={game.damageBonus>=30?"局内资金":"锋芒",game.healthBonus>=120?"局内资金":"生息",game.speedBonus>=5?"局内资金":"轻羽"};
-        String[] body={game.damageBonus<30?"所有攻击伤害 +3（本轮上限30）":"已达上限，改为票券 +12",game.healthBonus<120?"生命上限 +15，立即恢复25点生命（本轮上限120）":"已达上限，改为票券 +15",game.speedBonus<5?"移动速度 +4%（本轮上限20%）":"已达上限，改为票券 +15"};
+        String[] titles={"锋芒","生息","轻羽"};
+        String[] body={game.growthUpgradeDescription(0),game.growthUpgradeDescription(1),game.growthUpgradeDescription(2)};
         for(int i=0;i<3;i++){
             int x=45+i*300;boolean picked=selectedReward==i;
             rounded(c,x,195,270,174,12,picked?0xFF52634C:0xFF2D4545);
@@ -420,14 +420,14 @@ public final class WorldView extends View implements Choreographer.FrameCallback
     private void shop(Canvas c){
         text(c,"前 线 补 给 站",480,94,28,cream,true);text(c,"消耗本轮票券补充战斗资源；即时补给在购买时生效",480,124,14,muted,true);
         String[] title={"爆裂瓶","捕缚钉","战斗兴奋剂","急救补给","魂能结晶","战术改装"};
-        String[] desc={"270范围爆炸，造成210%攻击伤害","300范围定身并造成25%伤害","15秒内伤害+30%、攻速+20%；持续时间从使用时开始倒计时","恢复最大生命值的30%","恢复35点魂能","伤害+4；满级后转为冷却或移速"};
+        String[] desc={"270范围爆炸，造成210%攻击伤害","300范围定身并造成25%伤害","15秒内伤害+30%、攻速+20%；持续时间从使用时开始倒计时","恢复最大生命值的30%","恢复35点魂能",game.growthUpgradeDescription(0)+"；按锋芒→生息→轻羽顺序强化"};
         int[] count={game.bombs,game.snares,game.tonics,-1,-1,-1};
         for(int i=0;i<6;i++){
             int col=i%3,row=i/3,x=25+col*305,y=150+row*145;
             rounded(c,x,y,290,128,10,0xFF2D4545);text(c,title[i],x+145,y+27,19,gold,true);
             text(c,desc[i],x+145,y+57,12,cream,true);
             if(count[i]>=0)text(c,"持有 "+count[i]+" / 3",x+145,y+81,12,muted,true);
-            boolean enabled=game.loot>=game.shopPrice(i)&&(i>=3||(count[i]<3))&&(i!=3||game.hp<game.maxHp()-.01f)&&(i!=4||(game.soulKind()>0&&game.soulEnergy<99.99f))&&(i!=5||game.damageBonus<30||game.healthBonus<120||game.speedBonus<5);
+            boolean enabled=game.loot>=game.shopPrice(i)&&(i>=3||(count[i]<3))&&(i!=3||game.hp<game.maxHp()-.01f)&&(i!=4||(game.soulKind()>0&&game.soulEnergy<99.99f))&&(i!=5||game.hasGrowthUpgrade());
             button(c,x+55,y+88,180,30,"购买 · "+game.shopPrice(i),enabled);
         }
         text(c,"道具随远征结束清空；急救、魂能与战术改装立即生效。",480,455,12,muted,true);button(c,365,478,230,38,"返回补给选择",true);
