@@ -96,7 +96,7 @@ public final class ActionGame {
         else {lastRelic=missing.get(random(missing.size()));relicOwned|=1<<lastRelic;}
         signal("relic",x,y,lastRelic);
     }
-    public String relicDiscovery(){return lastRelic==0?"":lastRelic<0?"收藏已齐 · 本轮票券 +15":"发现「"+RelicSystem.NAMES[lastRelic]+"」· 已永久收录，回营装备";}
+    public String relicDiscovery(){return lastRelic==0?"":lastRelic<0?"收藏已齐 · 本轮票券 +40":"发现「"+RelicSystem.NAMES[lastRelic]+"」· 已永久收录，回营装备";}
     public final int[] presetSouls=new int[3],presetArts=new int[3];
     public float soulEnergy=0,soulCd=0,soulWard=0,corruption=0,soulQuiet=0,soulBuff=0;
     public final List<SoulField> soulFields=new ArrayList<>();
@@ -280,23 +280,23 @@ public final class ActionGame {
     }
     public boolean hasGrowthUpgrade(){return damageBonus<30||damageMastery<GROWTH_MASTERY_CAP||healthBonus<120||healthMastery<GROWTH_MASTERY_CAP||speedBonus<5||speedMastery<GROWTH_MASTERY_CAP;}
     public String growthUpgradeDescription(int which){
-        if(which==0)return damageBonus<30?"锋芒：所有攻击伤害 +3（基础上限30）":damageMastery<GROWTH_MASTERY_CAP?"锋芒精通：最终伤害 +1.5%（"+damageMastery+"/"+GROWTH_MASTERY_CAP+"）":"锋芒精通已满 · 票券 +12";
-        if(which==1)return healthBonus<120?"生息：生命上限 +15，恢复25点（基础上限120）":healthMastery<GROWTH_MASTERY_CAP?"生息精通：生命上限 +8，恢复10点（"+healthMastery+"/"+GROWTH_MASTERY_CAP+"）":"生息精通已满 · 票券 +15";
-        return speedBonus<5?"轻羽：移动速度 +4%（基础上限20%）":speedMastery<GROWTH_MASTERY_CAP?"轻羽精通：移动速度 +1.5%（"+speedMastery+"/"+GROWTH_MASTERY_CAP+"）":"轻羽精通已满 · 票券 +15";
+        if(which==0)return damageBonus<30?"锋芒：所有攻击伤害 +3（基础上限30）":damageMastery<GROWTH_MASTERY_CAP?"锋芒精通：最终伤害 +1.5%（"+damageMastery+"/"+GROWTH_MASTERY_CAP+"）":"锋芒精通已满 · 票券 +30";
+        if(which==1)return healthBonus<120?"生息：生命上限 +15，恢复25点（基础上限120）":healthMastery<GROWTH_MASTERY_CAP?"生息精通：生命上限 +8，恢复10点（"+healthMastery+"/"+GROWTH_MASTERY_CAP+"）":"生息精通已满 · 票券 +40";
+        return speedBonus<5?"轻羽：移动速度 +4%（基础上限20%）":speedMastery<GROWTH_MASTERY_CAP?"轻羽精通：移动速度 +1.5%（"+speedMastery+"/"+GROWTH_MASTERY_CAP+"）":"轻羽精通已满 · 票券 +40";
     }
     private void applyGrowthUpgrade(int which){
         if(which==0){
             if(damageBonus<30){int gain=Math.min(3,30-damageBonus);damageBonus+=gain;notice="锋芒：本轮所有攻击伤害 +"+gain;}
             else if(damageMastery<GROWTH_MASTERY_CAP){damageMastery++;notice="锋芒精通："+damageMastery+"/"+GROWTH_MASTERY_CAP+" · 最终伤害 +1.5%";}
-            else{loot=Math.min(99999,loot+12);notice="锋芒精通已满 · 本轮票券 +12";}
+            else{loot=Math.min(99999,loot+30);notice="锋芒精通已满 · 本轮票券 +30";}
         }else if(which==1){
             if(healthBonus<120){int gain=Math.min(15,120-healthBonus);healthBonus+=gain;heal(25);notice="生息：生命上限 +"+gain+"，立即恢复25点生命";}
             else if(healthMastery<GROWTH_MASTERY_CAP){healthMastery++;heal(10);notice="生息精通："+healthMastery+"/"+GROWTH_MASTERY_CAP+" · 生命上限 +8并恢复10点";}
-            else{loot=Math.min(99999,loot+15);notice="生息精通已满 · 本轮票券 +15";}
+            else{loot=Math.min(99999,loot+40);notice="生息精通已满 · 本轮票券 +40";}
         }else{
             if(speedBonus<5){speedBonus++;notice="轻羽：移动速度 +4%（累计上限20%）";}
             else if(speedMastery<GROWTH_MASTERY_CAP){speedMastery++;notice="轻羽精通："+speedMastery+"/"+GROWTH_MASTERY_CAP+" · 移动速度 +1.5%";}
-            else{loot=Math.min(99999,loot+15);notice="轻羽精通已满 · 本轮票券 +15";}
+            else{loot=Math.min(99999,loot+40);notice="轻羽精通已满 · 本轮票券 +40";}
         }
     }
     public void chooseReward(int which){
